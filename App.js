@@ -11,6 +11,9 @@ import CategoriesScreen from './screens/CategoriesScreen';
 import CategoryDetailScreen from './screens/CategoryDetailScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
+import HydrationScreen from './screens/HydrationScreen';
+import FamilyScreen from './screens/FamilyScreen';
+import FamilyChatScreen from './screens/FamilyChatScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -65,6 +68,21 @@ export default function App() {
           <Stack.Screen
             name="Favorites"
             component={FavoritesScreen}
+            options={{ animation: 'slide_from_right' }}
+          />
+          <Stack.Screen
+            name="Hydration"
+            component={HydrationScreen}
+            options={{ animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen
+            name="Family"
+            component={FamilyScreen}
+            options={{ animation: 'slide_from_right' }}
+          />
+          <Stack.Screen
+            name="FamilyChat"
+            component={FamilyChatScreen}
             options={{ animation: 'slide_from_right' }}
           />
         </Stack.Navigator>

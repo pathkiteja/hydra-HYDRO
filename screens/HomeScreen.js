@@ -247,10 +247,10 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.navIcon}>☰</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.searchNavButton}
-          onPress={() => navigation.navigate('Search')}
+          style={styles.hydrationNavButton}
+          onPress={() => navigation.navigate('Hydration')}
         >
-          <Text style={styles.searchNavIcon}>🔍</Text>
+          <Text style={styles.hydrationNavIcon}>💧</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.navItem}
@@ -260,9 +260,9 @@ export default function HomeScreen({ navigation }) {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.navItem}
-          onPress={() => navigation.navigate('Profile')}
+          onPress={() => navigation.navigate('Family')}
         >
-          <Text style={styles.navIcon}>◯</Text>
+          <Text style={styles.navIcon}>👨‍👩‍👧</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#C9A962',
     marginTop: 6,
   },
-  searchNavButton: {
+  hydrationNavButton: {
     width: 56,
     height: 56,
     borderRadius: 28,
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 8,
   },
-  searchNavIcon: {
-    fontSize: 22,
+  hydrationNavIcon: {
+    fontSize: 26,
   },
 });
