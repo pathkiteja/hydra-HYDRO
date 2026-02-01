@@ -5,15 +5,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import SplashScreen from './screens/SplashScreen';
 import HomeScreen from './screens/HomeScreen';
-import ProductScreen from './screens/ProductScreen';
-import SearchScreen from './screens/SearchScreen';
 import CategoriesScreen from './screens/CategoriesScreen';
-import CategoryDetailScreen from './screens/CategoryDetailScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
 import HydrationScreen from './screens/HydrationScreen';
-import FamilyScreen from './screens/FamilyScreen';
-import FamilyChatScreen from './screens/FamilyChatScreen';
+import TransformScreen from './screens/TransformScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -41,24 +37,9 @@ export default function App() {
             options={{ animation: 'fade' }}
           />
           <Stack.Screen
-            name="Product"
-            component={ProductScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="Search"
-            component={SearchScreen}
-            options={{ animation: 'fade' }}
-          />
-          <Stack.Screen
             name="Categories"
             component={CategoriesScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="CategoryDetail"
-            component={CategoryDetailScreen}
-            options={{ animation: 'slide_from_right' }}
+            options={{ animation: 'fade' }}
           />
           <Stack.Screen
             name="Profile"
@@ -68,7 +49,7 @@ export default function App() {
           <Stack.Screen
             name="Favorites"
             component={FavoritesScreen}
-            options={{ animation: 'slide_from_right' }}
+            options={{ animation: 'fade' }}
           />
           <Stack.Screen
             name="Hydration"
@@ -76,14 +57,9 @@ export default function App() {
             options={{ animation: 'slide_from_bottom' }}
           />
           <Stack.Screen
-            name="Family"
-            component={FamilyScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="FamilyChat"
-            component={FamilyChatScreen}
-            options={{ animation: 'slide_from_right' }}
+            name="Transform"
+            component={TransformScreen}
+            options={{ animation: 'fade' }}
           />
         </Stack.Navigator>
       </NavigationContainer>
