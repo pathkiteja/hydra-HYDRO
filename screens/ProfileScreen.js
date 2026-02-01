@@ -12,6 +12,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const VEG_MODE_KEY = '@hydro_veg_mode';
+
 export default function ProfileScreen({ navigation }) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [userName, setUserName] = useState('User');
@@ -19,6 +21,7 @@ export default function ProfileScreen({ navigation }) {
   const [newName, setNewName] = useState('');
   const [calorieGoal, setCalorieGoal] = useState('2000');
   const [waterGoal, setWaterGoal] = useState('2500');
+  const [isVegMode, setIsVegMode] = useState(false);
 
   useEffect(() => {
     loadUserData();
@@ -34,11 +37,23 @@ export default function ProfileScreen({ navigation }) {
       const name = await AsyncStorage.getItem('user_name');
       const calGoal = await AsyncStorage.getItem('calorie_goal');
       const hydGoal = await AsyncStorage.getItem('hydration_goal');
+      const vegMode = await AsyncStorage.getItem(VEG_MODE_KEY);
       if (name) setUserName(name);
       if (calGoal) setCalorieGoal(calGoal);
       if (hydGoal) setWaterGoal(hydGoal);
+      if (vegMode !== null) setIsVegMode(vegMode === 'true');
     } catch (error) {
       console.error('Error loading user data:', error);
+    }
+  };
+
+  const toggleVegMode = async () => {
+    const newMode = !isVegMode;
+    setIsVegMode(newMode);
+    try {
+      await AsyncStorage.setItem(VEG_MODE_KEY, newMode.toString());
+    } catch (error) {
+      console.error('Error saving veg mode:', error);
     }
   };
 
@@ -58,10 +73,11 @@ export default function ProfileScreen({ navigation }) {
 
   const menuItems = [
     { icon: '🎯', title: 'Daily Goals', subtitle: `${calorieGoal} kcal / ${(parseInt(waterGoal) / 1000).toFixed(1)}L water` },
+    { icon: isVegMode ? '🌿' : '🍗', title: 'Diet Preference', subtitle: isVegMode ? 'Vegetarian Mode' : 'Non-Vegetarian Mode', action: 'toggleVeg' },
     { icon: '📊', title: 'Analytics', subtitle: 'View detailed stats', screen: 'Favorites' },
     { icon: '🍽️', title: 'Food Log', subtitle: 'View meal history', screen: 'Categories' },
     { icon: '💧', title: 'Hydration', subtitle: 'Track water intake', screen: 'Hydration' },
-    { icon: '👨‍👩‍👧‍👦', title: 'Family Health', subtitle: 'Track together', screen: 'Family' },
+    { icon: '💪', title: 'Body Transform', subtitle: 'Get your dream physique', screen: 'Transform' },
     { icon: '🔔', title: 'Reminders', subtitle: 'Water & meal reminders' },
     { icon: '❓', title: 'Help & Support', subtitle: 'FAQ & contact us' },
   ];
@@ -153,17 +169,31 @@ export default function ProfileScreen({ navigation }) {
           {menuItems.map((item, index) => (
             <TouchableOpacity
               key={index}
-              style={styles.menuItem}
-              onPress={() => item.screen && navigation.navigate(item.screen)}
+              style={[styles.menuItem, item.action === 'toggleVeg' && isVegMode && styles.vegMenuItem]}
+              onPress={() => {
+                if (item.action === 'toggleVeg') {
+                  toggleVegMode();
+                } else if (item.screen) {
+                  navigation.navigate(item.screen);
+                }
+              }}
             >
-              <View style={styles.menuIconContainer}>
+              <View style={[styles.menuIconContainer, item.action === 'toggleVeg' && isVegMode && styles.vegIconContainer]}>
                 <Text style={styles.menuIcon}>{item.icon}</Text>
               </View>
               <View style={styles.menuContent}>
                 <Text style={styles.menuTitle}>{item.title}</Text>
-                <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
+                <Text style={[styles.menuSubtitle, item.action === 'toggleVeg' && isVegMode && styles.vegSubtitle]}>
+                  {item.subtitle}
+                </Text>
               </View>
-              <Text style={styles.menuArrow}>›</Text>
+              {item.action === 'toggleVeg' ? (
+                <View style={[styles.toggleSwitch, isVegMode && styles.toggleSwitchActive]}>
+                  <View style={[styles.toggleKnob, isVegMode && styles.toggleKnobActive]} />
+                </View>
+              ) : (
+                <Text style={styles.menuArrow}>›</Text>
+              )}
             </TouchableOpacity>
           ))}
         </Animated.View>
@@ -455,6 +485,36 @@ const styles = StyleSheet.create({
   menuArrow: {
     fontSize: 24,
     color: '#444',
+  },
+  vegMenuItem: {
+    backgroundColor: '#4CAF5008',
+  },
+  vegIconContainer: {
+    backgroundColor: '#4CAF5020',
+  },
+  vegSubtitle: {
+    color: '#4CAF50',
+  },
+  toggleSwitch: {
+    width: 50,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#1A1A20',
+    justifyContent: 'center',
+    padding: 3,
+  },
+  toggleSwitchActive: {
+    backgroundColor: '#4CAF5040',
+  },
+  toggleKnob: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#444',
+  },
+  toggleKnobActive: {
+    backgroundColor: '#4CAF50',
+    alignSelf: 'flex-end',
   },
   signOutButton: {
     marginHorizontal: 20,

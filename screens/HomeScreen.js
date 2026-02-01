@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width } = Dimensions.get('window');
@@ -31,12 +32,15 @@ const recentMeals = [
   { id: '3', name: 'Snack', icon: '🍌', calories: 120, time: '04:30 PM', items: ['Banana', 'Almonds'] },
 ];
 
+const VEG_MODE_KEY = '@hydro_veg_mode';
+
 export default function HomeScreen({ navigation }) {
   const [userName, setUserName] = useState('User');
   const [todayCalories, setTodayCalories] = useState(1250);
   const [todayWater, setTodayWater] = useState(1500);
   const [calorieGoal, setCalorieGoal] = useState(2000);
   const [waterGoal, setWaterGoal] = useState(3000);
+  const [isVegMode, setIsVegMode] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -57,17 +61,46 @@ export default function HomeScreen({ navigation }) {
     ]).start();
   }, []);
 
+  // Reload veg mode when screen gains focus (in case user changed it elsewhere)
+  useFocusEffect(
+    useCallback(() => {
+      const loadVegMode = async () => {
+        try {
+          const vegMode = await AsyncStorage.getItem(VEG_MODE_KEY);
+          if (vegMode !== null) {
+            setIsVegMode(vegMode === 'true');
+          }
+        } catch (e) {
+          console.log('Error loading veg mode:', e);
+        }
+      };
+      loadVegMode();
+    }, [])
+  );
+
   const loadUserData = async () => {
     try {
       const name = await AsyncStorage.getItem('user_name');
       const intake = await AsyncStorage.getItem('hydration_intake');
       const goal = await AsyncStorage.getItem('hydration_goal');
+      const vegMode = await AsyncStorage.getItem(VEG_MODE_KEY);
 
       if (name) setUserName(name);
       if (intake) setTodayWater(parseInt(intake));
       if (goal) setWaterGoal(parseInt(goal));
+      if (vegMode !== null) setIsVegMode(vegMode === 'true');
     } catch (error) {
       console.error('Error loading user data:', error);
+    }
+  };
+
+  const toggleVegMode = async () => {
+    const newMode = !isVegMode;
+    setIsVegMode(newMode);
+    try {
+      await AsyncStorage.setItem(VEG_MODE_KEY, newMode.toString());
+    } catch (error) {
+      console.error('Error saving veg mode:', error);
     }
   };
 
@@ -126,12 +159,23 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.greeting}>{getGreeting()}</Text>
             <Text style={styles.userName}>{userName} 👋</Text>
           </View>
-          <TouchableOpacity
-            style={styles.profileButton}
-            onPress={() => navigation.navigate('Profile')}
-          >
-            <Text style={styles.profileIcon}>👤</Text>
-          </TouchableOpacity>
+          <View style={styles.headerButtons}>
+            <TouchableOpacity
+              style={[styles.vegToggle, isVegMode && styles.vegToggleActive]}
+              onPress={toggleVegMode}
+            >
+              <Text style={styles.vegIcon}>{isVegMode ? '🌿' : '🍗'}</Text>
+              <Text style={[styles.vegText, isVegMode && styles.vegTextActive]}>
+                {isVegMode ? 'VEG' : 'NON-VEG'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.profileButton}
+              onPress={() => navigation.navigate('Profile')}
+            >
+              <Text style={styles.profileIcon}>👤</Text>
+            </TouchableOpacity>
+          </View>
         </Animated.View>
 
         {/* Daily Summary Cards */}
@@ -363,6 +407,37 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
     marginTop: 4,
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  vegToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#14141A',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#1F1F25',
+  },
+  vegToggleActive: {
+    backgroundColor: '#4CAF5015',
+    borderColor: '#4CAF5040',
+  },
+  vegIcon: {
+    fontSize: 16,
+    marginRight: 6,
+  },
+  vegText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#888',
+  },
+  vegTextActive: {
+    color: '#4CAF50',
   },
   profileButton: {
     width: 48,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width } = Dimensions.get('window');
@@ -171,8 +172,8 @@ const durationPlans = [
   },
 ];
 
-// Demo Diet Data
-const demoDiet = {
+// Non-Veg Diet Data
+const nonVegDiet = {
   breakfast: {
     name: 'Power Breakfast',
     items: ['4 Egg Whites + 2 Whole Eggs', 'Oatmeal (50g)', 'Banana', 'Black Coffee'],
@@ -203,7 +204,40 @@ const demoDiet = {
   },
 };
 
+// Veg Diet Data
+const vegDiet = {
+  breakfast: {
+    name: 'Power Breakfast',
+    items: ['Paneer Bhurji (150g)', 'Oatmeal (50g)', 'Banana', 'Green Tea'],
+    calories: 420,
+    protein: 28,
+    time: '7:00 AM - 8:00 AM',
+  },
+  lunch: {
+    name: 'Muscle Fuel',
+    items: ['Chickpea Curry (200g)', 'Brown Rice (150g)', 'Mixed Vegetables', 'Olive Oil (1 tbsp)'],
+    calories: 620,
+    protein: 35,
+    time: '12:00 PM - 1:00 PM',
+  },
+  snack: {
+    name: 'Pre-Workout',
+    items: ['Greek Yogurt (150g)', 'Mixed Nuts (40g)', 'Apple'],
+    calories: 300,
+    protein: 18,
+    time: '4:00 PM - 5:00 PM',
+  },
+  dinner: {
+    name: 'Recovery Meal',
+    items: ['Tofu Stir-fry (200g)', 'Quinoa (150g)', 'Broccoli', 'Dal (100g)'],
+    calories: 520,
+    protein: 38,
+    time: '7:00 PM - 8:00 PM',
+  },
+};
+
 const TRANSFORM_KEY = '@hydro_transform_data';
+const VEG_MODE_KEY = '@hydro_veg_mode';
 
 export default function TransformScreen({ navigation }) {
   const [step, setStep] = useState(0); // 0: body type, 1: dream, 2: duration, 3: tracking
@@ -219,6 +253,7 @@ export default function TransformScreen({ navigation }) {
   });
   const [currentDay, setCurrentDay] = useState(1);
   const [showResetModal, setShowResetModal] = useState(false);
+  const [isVegMode, setIsVegMode] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -239,9 +274,32 @@ export default function TransformScreen({ navigation }) {
     ]).start();
   }, []);
 
+  // Reload veg mode when screen gains focus (in case user changed it elsewhere)
+  useFocusEffect(
+    useCallback(() => {
+      const loadVegMode = async () => {
+        try {
+          const vegMode = await AsyncStorage.getItem(VEG_MODE_KEY);
+          if (vegMode !== null) {
+            setIsVegMode(vegMode === 'true');
+          }
+        } catch (e) {
+          console.log('Error loading veg mode:', e);
+        }
+      };
+      loadVegMode();
+    }, [])
+  );
+
   const loadData = async () => {
     try {
       const data = await AsyncStorage.getItem(TRANSFORM_KEY);
+      const vegMode = await AsyncStorage.getItem(VEG_MODE_KEY);
+
+      if (vegMode !== null) {
+        setIsVegMode(vegMode === 'true');
+      }
+
       if (data) {
         const parsed = JSON.parse(data);
         setSelectedBodyType(parsed.bodyType);
@@ -495,6 +553,7 @@ export default function TransformScreen({ navigation }) {
     const progress = getProgress();
     const mealsCompleted = getMealsCompleted();
     const allMealsDone = mealsCompleted === 4;
+    const currentDiet = isVegMode ? vegDiet : nonVegDiet;
 
     return (
       <Animated.ScrollView
@@ -548,7 +607,7 @@ export default function TransformScreen({ navigation }) {
         )}
 
         {/* Meal Cards */}
-        {Object.entries(demoDiet).map(([key, meal]) => (
+        {Object.entries(currentDiet).map(([key, meal]) => (
           <TouchableOpacity
             key={key}
             style={[
@@ -602,7 +661,12 @@ export default function TransformScreen({ navigation }) {
             <Text style={styles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Transform</Text>
-          <View style={styles.placeholder} />
+          <View style={[styles.dietBadge, isVegMode && styles.dietBadgeVeg]}>
+            <Text style={styles.dietBadgeIcon}>{isVegMode ? '🌿' : '🍗'}</Text>
+            <Text style={[styles.dietBadgeText, isVegMode && styles.dietBadgeTextVeg]}>
+              {isVegMode ? 'VEG' : 'NON-VEG'}
+            </Text>
+          </View>
         </View>
 
         {renderTrackingDashboard()}
@@ -759,6 +823,32 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     width: 44,
+  },
+  dietBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#14141A',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#1F1F25',
+  },
+  dietBadgeVeg: {
+    backgroundColor: '#4CAF5015',
+    borderColor: '#4CAF5040',
+  },
+  dietBadgeIcon: {
+    fontSize: 12,
+    marginRight: 4,
+  },
+  dietBadgeText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#888',
+  },
+  dietBadgeTextVeg: {
+    color: '#4CAF50',
   },
   scrollContent: {
     paddingHorizontal: 16,
